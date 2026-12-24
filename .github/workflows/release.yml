@@ -1,0 +1,79 @@
+name: Manage releases
+
+# Called by CI/CD to deploy. Run it by hand (Actions > Manage releases > Run workflow)
+# to test the connection, list the releases on the server, or roll back.
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      action:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which site
+        type: choice
+        options: [production, staging]
+        default: production
+      action:
+        description: What to do
+        type: choice
+        options: [check, releases, rollback]
+        default: check
+      release:
+        description: 'Rollback only: undo everything back to and including this release (empty: the newest one)'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: ${{ inputs.action }} (${{ inputs.environment }})
+    # The tool itself must come from a protected branch, not from any branch someone picks.
+    if: github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/develop' && inputs.environment == 'staging')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.SITE_URL }}
+    # One at a time for each site, and never stopped halfway.
+    concurrency:
+      group: release-${{ inputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install packages
+        run: npm ci --ignore-scripts
+      - name: Get the tested production files
+        if: inputs.action == 'deploy'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ github.sha }}
+          path: dist
+      - name: Keep search engines away from staging
+        if: inputs.action == 'deploy' && inputs.environment == 'staging'
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+      - name: Run
+        env:
+          ACTION: ${{ inputs.action }}
+          RELEASE: ${{ inputs.release }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ vars.FTP_PORT }}
+          FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
+          FTP_TLS_SERVERNAME: ${{ vars.FTP_TLS_SERVERNAME }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/deploy/cli.mjs "$ACTION" "$RELEASE"

@@ -1,7 +1,9 @@
 node_modules/
 dist/
+appwedo-website.zip
 .env
-.env.local
+.env.*
+!.env.deploy.example
 
 # Local copy of the site before the redesign
 backup-before-redesign/

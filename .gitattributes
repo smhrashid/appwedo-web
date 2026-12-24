@@ -1,0 +1,8 @@
+# The same line endings on every computer, in Docker and on the server.
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+*.cmd text eol=crlf

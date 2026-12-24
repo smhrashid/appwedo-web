@@ -20,7 +20,14 @@ appwedo-web/
 │   ├── utils/              Asset URLs, map links, external link filtering
 │   ├── App.tsx             React Router configuration
 │   └── main.tsx            App entry point
-├── public/asset/img/       Static images; photos/ and team/ are used by the site
+├── public/
+│   ├── .htaccess           Apache rules: page addresses, form requests, caching
+│   ├── api/                PHP handler for the contact and quote forms
+│   └── asset/img/          Static images; photos/ and team/ are used by the site
+├── tests/                  Unit, deployment and server tests
+├── scripts/deploy/         FTPS deployment and rollback tool
+├── docs/DEPLOYMENT.md      Docker, CI/CD and deployment guide
+├── original-images/        Images from the previous design, not published
 ├── IMAGE-CREDITS.md        Photo sources and licence
 ├── index.html              Vite HTML entry template
 └── package.json            Scripts and dependencies
@@ -44,12 +51,28 @@ npm.cmd run build     # Type check and build production bundle to dist/
 npm.cmd run preview   # Preview the built dist/ bundle locally
 ```
 
-## Optional Contact API Configuration
+## Contact and quote forms
 
-The Contact and Inquiry forms validate inputs client-side and post JSON to `/api/contact` (after fetching a CSRF token from `/api/csrf`). When connecting an external backend API:
+The forms check the input in the browser, then post JSON to `/api/contact` with a token from `/api/csrf`.
+Both are handled by `public/api/index.php`, which emails the message using PHP's `mail()`. It needs PHP 7.4
+or later and no database. Change the recipient, sender and message limit in `public/api/config.php`.
 
-- Set `VITE_API_BASE_URL` (e.g., `https://api.example.com`) for production builds.
-- Or set `VITE_API_PROXY_TARGET` (e.g., `http://localhost:8000`) to proxy `/api` during local Vite development.
+The Vite dev server does not run PHP, so forms cannot send from it. To use another backend:
+
+- Set `VITE_API_PROXY_TARGET` (e.g., `http://localhost:8000`) to proxy `/api` during local development.
+- Or set `VITE_API_BASE_URL` (e.g., `https://api.example.com`) when building.
+
+## Docker, tests and deployment
+
+```powershell
+docker compose up --build   # Production build on Apache and PHP: http://localhost:8080
+npm.cmd test                # Unit and deployment tests
+npm.cmd run test:server     # Test the production image (needs Docker)
+npm.cmd run package         # Create appwedo-website.zip for a manual upload
+```
+
+GitHub Actions tests every push and can deploy `main` to the hosting server over FTPS, with automatic rollback.
+Setup, secrets, rollback and manual deployment are described in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Routes
 

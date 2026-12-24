@@ -1,0 +1,88 @@
+name: CI/CD
+
+# Every push is tested. After the tests pass:
+#   main     goes to production, if PRODUCTION_DEPLOY_ENABLED is "true"
+#   develop  goes to staging, if STAGING_DEPLOY_ENABLED is "true"
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+# A newer push replaces a test run that is still going, but never one that may be deploying.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+
+jobs:
+  test:
+    name: Type check, unit and deployment tests
+    # Branches of this repository are already tested by the push event.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Run the tests in Docker
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: test
+          cache-from: type=gha,scope=test
+          cache-to: type=gha,scope=test,mode=max
+
+  build:
+    name: Build and test on Apache and PHP
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install packages
+        run: npm ci --ignore-scripts
+      - name: Check packages for known security problems
+        run: npm audit --omit=dev --audit-level=high
+      - name: Test the production image with a mail catcher
+        run: npm run test:server
+      - name: Take the production files out of the same build
+        run: docker build --target artifact --output type=local,dest=dist .
+      - name: Keep the production files for deployment
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.sha }}
+          path: dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  staging:
+    name: Staging
+    needs: [test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      environment: staging
+      action: deploy
+    secrets: inherit
+
+  production:
+    name: Production
+    needs: [test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      environment: production
+      action: deploy
+    secrets: inherit

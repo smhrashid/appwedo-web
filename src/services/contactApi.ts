@@ -42,6 +42,8 @@ export function validateContactForm(values: ContactFormValues): ContactFormError
     errors.message = ['Message is required.'];
   } else if (message.length < 10) {
     errors.message = ['Message must be at least 10 characters.'];
+  } else if (message.length > 5000) {
+    errors.message = ['Message must not exceed 5000 characters.'];
   }
 
   return errors;
@@ -120,7 +122,8 @@ export async function submitContactForm(
   try {
     const firstAttempt = await sendContactRequest(values, csrfToken);
 
-    if (firstAttempt.status === 419 && firstAttempt.data?.csrf_token) {
+    // An expired token comes back with a fresh one: 403 from our API, 419 from some frameworks.
+    if ([403, 419].includes(firstAttempt.status) && firstAttempt.data?.csrf_token) {
       const retryAttempt = await sendContactRequest(values, firstAttempt.data.csrf_token);
       if (retryAttempt.data) {
         return retryAttempt.data;

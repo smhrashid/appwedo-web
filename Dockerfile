@@ -21,10 +21,15 @@ CMD ["npx", "vite", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]
 FROM deps AS source
 COPY . .
 
-FROM source AS test
+FROM deps AS test
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3-pyftpdlib python3-openssl \
+  && apt-get install -y --no-install-recommends python3-venv \
   && rm -rf /var/lib/apt/lists/*
+COPY tests/deploy/requirements.txt tests/deploy/
+RUN python3 -m venv /opt/ftp-server \
+  && /opt/ftp-server/bin/pip install --no-cache-dir -r tests/deploy/requirements.txt
+ENV PYTHON=/opt/ftp-server/bin/python
+COPY . .
 RUN npm run typecheck && npm test
 
 FROM source AS build

@@ -137,7 +137,7 @@ Emails are caught, never sent. Change ports with `SITE_PORT`, `MAIL_PORT` and `D
 `package.json`, run `docker compose --profile dev down --volumes` once so that the packages are installed again.
 
 Without Docker, `npm.cmd test` runs the unit and deployment tests. The deployment tests need Python with
-`pip install pyftpdlib pyOpenSSL`; if Python is not called `python3`, set `PYTHON` to its path.
+`pip install -r tests/deploy/requirements.txt`; if Python is not called `python3`, set `PYTHON` to its path.
 
 ## Deploying by hand
 

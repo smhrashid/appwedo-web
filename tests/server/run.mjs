@@ -27,6 +27,8 @@ try {
   status = vitest.status ?? 1;
   if (status === 0) {
     // With the mail server gone, visitors must be told that nothing was sent.
+    // The tests above used up the message limit, so clear it first.
+    compose('exec', '-T', 'site', 'sh', '-c', 'rm -rf /tmp/appwedo-form-*');
     compose('stop', 'mail');
     const outage = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--project', 'server'], {
       stdio: 'inherit',

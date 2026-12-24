@@ -47,7 +47,7 @@ export function HeroMark({ slides, activeIndex }: HeroMarkProps) {
           <path d={GREEN} />
         </clipPath>
       </defs>
-      <path d={YELLOW} fill="var(--yellow)" />
+      <path className="hero-accent" d={YELLOW} />
       <path d={BLUE} fill="var(--mint)" />
       <g clipPath="url(#hero-mark-blue)">
         {visible.map((slide) => (

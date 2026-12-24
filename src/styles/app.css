@@ -538,8 +538,106 @@ main:focus {
 /* ---------- Home hero ---------- */
 
 .hero {
+  --hero-angle: 165deg;
+  --hero-mid: 65%;
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(2.5rem, 6vw, 5.5rem);
-  background: var(--mist);
+  background: var(--hero-2);
+}
+
+/* Gradients cannot fade into each other, so each message has its own layer.
+   Text sits between the first two colours; the bright third one is behind the photos. */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    var(--hero-angle),
+    var(--hero-1),
+    var(--hero-2) var(--hero-mid),
+    var(--hero-3)
+  );
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+
+.hero-backdrop.is-active {
+  opacity: 1;
+}
+
+.hero-green,
+.hero-orange,
+.hero-blue,
+.hero-teal {
+  --hero-text: var(--white);
+  --hero-on-btn: var(--hero-2);
+}
+
+.hero-green {
+  --hero-1: #0b6470;
+  --hero-2: var(--green-deep);
+  --hero-3: #a5cf2b;
+  --hero-accent: var(--yellow);
+}
+
+.hero-orange {
+  --hero-1: #b01657;
+  --hero-2: var(--orange);
+  --hero-3: #ffc21a;
+  --hero-accent: var(--yellow);
+}
+
+.hero-blue {
+  --hero-1: #6a28c9;
+  --hero-2: #1c5bd0;
+  --hero-3: #22c7d6;
+  --hero-accent: #ff7a00;
+}
+
+.hero-yellow {
+  --hero-1: #ffe14d;
+  --hero-2: #ffb01f;
+  --hero-3: #ff5a5f;
+  --hero-accent: var(--blue);
+  --hero-text: var(--ink);
+  --hero-on-btn: var(--white);
+}
+
+.hero-teal {
+  --hero-1: #1d4fb8;
+  --hero-2: #0b6e6e;
+  --hero-3: #4fd08a;
+  --hero-accent: #ff7a00;
+}
+
+.hero-accent {
+  fill: var(--hero-accent);
+  transition: fill 0.6s;
+}
+
+.hero-btn {
+  background: var(--hero-text);
+  color: var(--hero-on-btn);
+}
+
+.hero-btn-outline {
+  border-color: var(--hero-text);
+}
+
+.hero-btn:hover,
+.hero-btn-outline:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+.hero-yellow .hero-btn:hover {
+  background: var(--forest);
+}
+
+.hero :focus-visible {
+  outline-color: var(--hero-text);
 }
 
 .hero-grid {
@@ -556,6 +654,7 @@ main:focus {
 /* Messages share one grid cell, so the hero keeps the height of the tallest. */
 .hero-copy {
   grid-area: 1 / 1;
+  color: var(--hero-text);
   visibility: hidden;
   opacity: 0;
   transform: translateY(0.75rem);
@@ -577,6 +676,7 @@ main:focus {
 }
 
 .hero-copy .lede {
+  color: inherit;
   margin: 1.5rem 0 2rem;
 }
 
@@ -596,6 +696,11 @@ main:focus {
 }
 
 @media (min-width: 960px) {
+  .hero {
+    --hero-angle: 115deg;
+    --hero-mid: 55%;
+  }
+
   .hero-grid {
     grid-template-columns: 1fr 1.15fr;
     gap: 3.5rem;

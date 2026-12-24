@@ -78,7 +78,11 @@ export interface TeamMember {
   productSlugs?: string[];
 }
 
+/** Colours of a hero message, defined in app.css as .hero-<name>. */
+export type HeroColor = 'green' | 'orange' | 'blue' | 'yellow' | 'teal';
+
 export interface HeroSlide {
+  color: HeroColor;
   title: string;
   lead: string;
   primary: NavLinkItem;

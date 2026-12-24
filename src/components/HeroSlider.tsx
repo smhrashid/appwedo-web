@@ -25,7 +25,13 @@ export function HeroSlider() {
   }, [allowsMotion, activeIndex]);
 
   return (
-    <section className="hero" aria-label="What Appwedo does">
+    <section className={`hero hero-${HERO_SLIDES[activeIndex].color}`} aria-label="What Appwedo does">
+      {HERO_SLIDES.map((slide, index) => (
+        <div
+          key={slide.color}
+          className={`hero-backdrop hero-${slide.color}${index === activeIndex ? ' is-active' : ''}`}
+        />
+      ))}
       <div className="wrap hero-grid">
         <div className="hero-slides">
           {HERO_SLIDES.map((slide, index) => {
@@ -34,17 +40,17 @@ export function HeroSlider() {
             return (
               <div
                 key={slide.title}
-                className={`hero-copy${isActive ? ' is-active' : ''}`}
+                className={`hero-copy hero-${slide.color}${isActive ? ' is-active' : ''}`}
                 inert={!isActive}
               >
                 <Title className="hero-title">{slide.title}</Title>
                 <p className="lede">{slide.lead}</p>
                 <div className="btn-row">
-                  <Link className="btn btn-primary" to={slide.primary.to}>
+                  <Link className="btn hero-btn" to={slide.primary.to}>
                     {slide.primary.title}
                     <ArrowRightIcon size={17} />
                   </Link>
-                  <Link className="btn btn-outline" to={slide.secondary.to}>
+                  <Link className="btn hero-btn-outline" to={slide.secondary.to}>
                     {slide.secondary.title}
                   </Link>
                 </div>

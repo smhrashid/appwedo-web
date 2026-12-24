@@ -3,6 +3,7 @@ import { COMPANY } from './company';
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
+    color: 'green',
     title: COMPANY.tagline,
     lead: 'A software company committed to solving business problems across web, mobile and APIs, from first sketch to long-term support.',
     primary: { title: 'Get a quote', to: '/inquiry' },
@@ -11,6 +12,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     sidePhoto: 'mobile-app',
   },
   {
+    color: 'orange',
     title: 'Bespoke apps with real power',
     lead: 'We build mobile products with smooth, dependable functionality, then stay on as your technical partner.',
     primary: { title: 'Explore mobile', to: '/service/mobile-app' },
@@ -19,6 +21,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     sidePhoto: 'phone-in-hands',
   },
   {
+    color: 'blue',
     title: 'APIs that keep products moving',
     lead: 'RESTful APIs and microservice integrations that make websites and apps faster, more flexible and easier to grow.',
     primary: { title: 'Explore APIs', to: '/service/api-integration' },
@@ -27,6 +30,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     sidePhoto: 'network-api',
   },
   {
+    color: 'yellow',
     title: 'Platforms for health and insurance',
     lead: 'Micro-insurance administration, claims with Prescription AI, telemedicine, and hospital or pharmacy operations.',
     primary: { title: 'Explore platforms', to: '/service/insurance-management' },
@@ -35,6 +39,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     sidePhoto: 'claims-paperwork',
   },
   {
+    color: 'teal',
     title: 'Payments by mobile, bank and card',
     lead: 'One set of APIs for bKash, Nagad, bank channels and card gateways, across web, iOS and Android.',
     primary: { title: 'Explore payments', to: '/product/payment-gateway-hub' },

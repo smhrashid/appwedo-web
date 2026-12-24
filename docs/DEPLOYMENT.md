@@ -54,7 +54,7 @@ In the same environment, under **Environment variables**:
 | Variable | Value |
 | --- | --- |
 | `SITE_URL` | Address of the website, for example `https://example.com` |
-| `FTP_REMOTE_DIR` | Website folder, as the FTP user sees it. Often `/public_html`, or `/` if the FTP user is limited to the website folder |
+| `FTP_REMOTE_DIR` | Website folder, as the FTP user sees it. `/` if the FTP user is limited to the website folder, otherwise often `/public_html` |
 | `FTP_TLS_SERVERNAME` | The name in the FTP server's certificate, if it is not the same as `FTP_SERVER`. Shared hosting often uses the hosting company's name |
 | `FTP_PORT` | Only if it is not `21` |
 
@@ -143,8 +143,12 @@ Without Docker, `npm.cmd test` runs the unit and deployment tests. The deploymen
 
 Use this if GitHub Actions is not available. Do not run it while a deployment is running on GitHub.
 
-1. Copy `.env.deploy.example` to `.env.deploy` and fill it in. Git and Docker ignore this file.
-2. Run:
+1. Copy `.env.deploy.example` to `.env.deploy` and fill it in. Git and Docker ignore this file. `FTP_PASSWORD` can stay
+   empty if you use `upload.cmd` below.
+2. Run `npm.cmd run build`, then `.\scripts\deploy\upload.cmd`. It asks for the password in a Windows password box,
+   tests the connection and uploads. The password is not saved.
+
+To run the steps one by one, with the password in `.env.deploy`:
 
 ```powershell
 npm.cmd ci

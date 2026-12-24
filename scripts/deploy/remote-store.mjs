@@ -82,6 +82,12 @@ export class RemoteStore {
     return `${this.#root}/${path}`;
   }
 
+  /** What the FTP user finds in the website folder, to help find a wrong FTP_REMOTE_DIR. */
+  async contents() {
+    const items = await this.#run((client) => client.list(`${this.#root}/`));
+    return items.map((item) => (item.isDirectory ? `${item.name}/` : item.name));
+  }
+
   async makeFolder(path) {
     if (path === '.' || path === '' || this.#knownFolders.has(path)) {
       return;

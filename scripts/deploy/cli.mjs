@@ -39,6 +39,7 @@ function newReleaseId() {
 
 const COMMANDS = {
   async check(store, siteUrl) {
+    log(`In the FTP folder now: ${(await store.contents()).join(', ') || 'nothing'}`);
     await checkFolderBelongsToSite(siteUrl, store);
     log(`Ready to deploy: the login works and the folder belongs to ${siteUrl}.`);
     await report('Connection check passed', [`The FTP folder belongs to ${siteUrl}`]);

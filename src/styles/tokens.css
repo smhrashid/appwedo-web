@@ -1,0 +1,51 @@
+/* Theme tokens. Logo colours (green, blue, yellow), with orange for the menu and buttons. */
+
+:root {
+  /* Brand */
+  --green: #34a853;
+  --green-deep: #1a7a3c;
+  --green-deeper: #135f2e;
+  --blue: #4285f4;
+  --yellow: #fbbc05;
+
+  /* Menu and buttons. The gradient is the one from the original appwedo.com;
+     --orange is a deeper shade of it, dark enough for white text. */
+  --menu-gradient: linear-gradient(90deg, #ff7a00, #4db8a0);
+  --orange: #c94a08;
+  --orange-deep: #a63a05;
+  --orange-tint: #fff7ed;
+
+  /* Surfaces */
+  --white: #ffffff;
+  --mist: #f1f6f2;
+  --mint: #dcefe1;
+  --forest: #0f3d2a;
+  --ink: #0d211a;
+
+  /* Text */
+  --text: #13261e;
+  --text-soft: #4b5e55;
+  --text-on-dark: #f3faf5;
+  --text-on-dark-soft: #b9d0c3;
+  --danger: #b3261e;
+
+  /* Lines */
+  --line: #d9e3dc;
+  --line-dark: rgb(255 255 255 / 0.16);
+
+  /* Typography */
+  --font-display: "Red Hat Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-text: "Red Hat Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: "Comfortaa", sans-serif;
+
+  /* Shape. --logo-d repeats the rounded right half of the logo. */
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+  --logo-d: 1rem 42% 42% 1rem / 1rem 50% 50% 1rem;
+  --shadow-menu: 0 24px 48px -20px rgb(13 33 26 / 0.35);
+
+  /* Layout */
+  --wrap: 78rem;
+  --nav-h: 4.75rem;
+  --section: clamp(4rem, 8vw, 7rem);
+}

@@ -1,0 +1,49 @@
+# Apache rules for the Appwedo website.
+
+<IfModule mod_dir.c>
+  DirectoryIndex index.html index.php
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Hosting panels often keep subdomains in folders inside this one, and those folders
+  # inherit this file. Leave every site alone that is not the Appwedo website.
+  RewriteCond %{DOCUMENT_ROOT}/asset/img/appwedo-logo.png !-f
+  RewriteRule ^ - [L]
+
+  # Used by the hosting to renew the security certificate.
+  RewriteRule ^\.well-known/ - [L]
+
+  # Contact and quote forms.
+  RewriteRule ^api/index\.php$ - [L]
+  RewriteRule ^api(/.*)?$ api/index.php [L]
+
+  # The only files visitors can open. Anything else left in this folder stays private.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^assets?/ - [L]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^(index\.html|robots\.txt|sitemap\.xml|favicon\.ico|google[0-9a-z]+\.html)$ - [L]
+
+  # Anything else with an extension is a missing or private file.
+  RewriteCond %{REQUEST_URI} \.[A-Za-z0-9]+$
+  RewriteRule ^ - [R=404,L]
+
+  # Page addresses such as /about are handled by the app in index.html.
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+
+  # Always check for a new version of the page itself.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  # Built scripts and styles have a new name after every change, so keep them for a year.
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|ttf|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
